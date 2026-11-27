@@ -1,0 +1,12 @@
+html, body { margin: 0; height: 100%; background: #0b0b0d; overflow: hidden; font-family: system-ui, sans-serif; }
+#stage { position: absolute; left: 50%; top: 50%; width: 720px; height: 1280px; transform-origin: 0 0; background: #d7a88d; overflow: hidden; }
+#stage canvas { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; display: block; }
+#hud { pointer-events: none; }
+#controls { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+  padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; opacity: 0; transition: opacity .2s; z-index: 5; }
+body:hover #controls { opacity: 1; }
+body.capture #controls { display: none; }
+body.capture #stage { left: 0; top: 0; transform: none !important; }
+#controls button { background: none; border: 0; color: #fff; font-size: 14px; cursor: pointer; width: 26px; }
+#seek { width: 240px; }
+#time { font-variant-numeric: tabular-nums; }
