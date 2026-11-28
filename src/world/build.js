@@ -138,6 +138,26 @@ export class Builder {
     g.translate(0, h / 2, 0);
     return this.add(g, color, x, y, z, 0, ry, 0);
   }
+  /** Plank gable roof: ridge along local Z; `cols` are alternating plank colours. */
+  gable(w, h, d, cols, x = 0, y = 0, z = 0, ry = 0, n = 6, t = 0.035) {
+    const S = new Builder();
+    const L = Math.hypot(w / 2, h);
+    const a = Math.atan2(h, w / 2);
+    const dz = d / n;
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < n; i++) {
+        S.add(new THREE.BoxGeometry(L, t, dz * 0.985), cols[(i + (s > 0 ? 1 : 0)) % cols.length], (s * w) / 4, h / 2, -d / 2 + (i + 0.5) * dz, 0, 0, -s * a);
+      }
+    }
+    return this.merge(S, x, y, z, ry);
+  }
+  /** Plank lean-to panel: high edge at local -Z, sloping down towards +Z by `pitch`. */
+  panel(w, len, cols, x = 0, y = 0, z = 0, ry = 0, pitch = 0.4, n = 4, t = 0.035) {
+    const S = new Builder();
+    const dx = w / n;
+    for (let i = 0; i < n; i++) S.add(new THREE.BoxGeometry(dx * 0.985, t, len), cols[i % cols.length], -w / 2 + (i + 0.5) * dx, 0, 0, pitch, 0, 0);
+    return this.merge(S, x, y, z, ry);
+  }
   merge(other, x = 0, y = 0, z = 0, ry = 0, s = 1) {
     _m.compose(new THREE.Vector3(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), new THREE.Vector3(s, s, s));
     for (const p of other.parts) this.parts.push(p.clone().applyMatrix4(_m));

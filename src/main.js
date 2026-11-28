@@ -55,7 +55,7 @@ async function start() {
   await document.fonts.load('500 21px "Noto Sans KR"', '확률형 아이템 포함');
   const sim = simulate();
   scriptPuffs(sim.puffs);
-  const terrain = buildTerrain();
+  const terrain = await buildTerrain(renderer);
   scene.add(terrain.group);
   const props = buildProps(scene, PADS);
   const units = buildUnits(scene, sim);
@@ -82,11 +82,15 @@ async function start() {
     haze.uHazeY.value.set(-2.6, -8.2);
     hemi.color.copy(DAY.sky).lerp(NIGHT.sky, night);
     hemi.groundColor.copy(DAY.ground).lerp(NIGHT.ground, night);
-    hemi.intensity = 1.85 - 0.35 * night;
+    hemi.intensity = 1.85 - 0.85 * night;
     sun.color.copy(DAY.sun).lerp(NIGHT.sun, night);
     sun.intensity = 2.1 - 1.8 * night;
+    // the key light follows the camera yaw, as in the reference (shadows keep falling to the lower left)
+    const sa = (cam.psi * Math.PI) / 180;
+    const sx = 0.62 + 0.0 * sa;
+    sun.position.set(2 + (sx * Math.cos(sa) - 0.5 * Math.sin(sa)) * 40, 40, -5 + (-sx * Math.sin(sa) - 0.5 * Math.cos(sa)) * 40);
     terrain.dustMat.color.copy(dustDay).lerp(dustNight, night);
-    terrain.update(t);
+    terrain.update(t, cam.psi, night);
     units.update(f, t);
     const aim = fx.update(f, camera);
     props.update(f + 1, night, aim);

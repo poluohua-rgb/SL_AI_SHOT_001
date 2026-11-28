@@ -10,33 +10,35 @@ const _s = new THREE.Vector3();
 const _e = new THREE.Euler();
 const tmp = {};
 
-function grunt(main, dark, hood, face) {
+function grunt(main, dark, lit, face) {
   const B = new Builder();
-  B.box(0.07, 0.1, 0.08, dark, -0.055, 0, 0).box(0.07, 0.1, 0.08, dark, 0.055, 0, 0);
-  B.box(0.22, 0.15, 0.15, main, 0, 0.09, 0);
-  B.box(0.21, 0.15, 0.19, hood, 0, 0.23, 0.005);
-  B.box(0.13, 0.065, 0.02, face, 0, 0.26, 0.1);
-  B.box(0.12, 0.06, 0.12, main, 0, 0.375, -0.03);
-  B.box(0.06, 0.07, 0.07, main, -0.135, 0.12, 0.03).box(0.06, 0.07, 0.07, main, 0.135, 0.12, 0.03);
-  B.cyl(0.011, 0.011, 0.2, '#7d7c88', 0.135, 0.1, 0.0, 5, 0.6);
-  B.cyl(0.0, 0.026, 0.08, '#dcdce6', 0.135, 0.265, 0.113, 5, 0.6);
+  // rounded little figure: two feet, a ball body, a ball head with a hood, stubby arms and a spear
+  B.sphere(0.05, dark, -0.055, 0.035, 0.01, 1, 0.8, 1.3, 1).sphere(0.05, dark, 0.055, 0.035, 0.01, 1, 0.8, 1.3, 1);
+  B.sphere(0.125, main, 0, 0.165, 0, 1, 0.95, 0.9, 1);
+  B.sphere(0.105, lit, 0, 0.315, 0.01, 1, 0.95, 1, 1);
+  B.sphere(0.06, face, 0, 0.3, 0.075, 1, 0.75, 0.6, 1);
+  B.sphere(0.045, lit, 0, 0.42, -0.02, 1, 0.9, 1, 1);
+  B.sphere(0.045, main, -0.135, 0.17, 0.04, 1, 1, 1, 1).sphere(0.045, main, 0.135, 0.17, 0.04, 1, 1, 1, 1);
+  B.cyl(0.01, 0.01, 0.24, '#8d8a96', 0.14, 0.1, 0.02, 5, 0.6);
+  B.cyl(0.0, 0.024, 0.07, '#e4e4ee', 0.14, 0.275, 0.15, 5, 0.6);
   return B.build();
 }
 
 function giantGeo() {
   const B = new Builder();
-  const skin = '#e6a987';
-  B.box(0.24, 0.3, 0.26, '#3f3243', -0.18, 0, -0.05).box(0.24, 0.3, 0.26, '#3f3243', 0.18, 0, -0.05);
-  B.sphere(0.42, '#4a3a48', 0, 0.36, -0.02, 1, 0.5, 0.72, 2);
-  B.sphere(0.46, '#c9373f', 0, 0.62, 0.02, 1, 0.72, 0.74, 2);
+  const skin = '#dd8f7c';
+  const skinLit = '#eaa48e';
+  B.sphere(0.17, '#3c2a34', -0.19, 0.14, -0.04, 1, 1.0, 1.15, 2).sphere(0.17, '#3c2a34', 0.19, 0.14, -0.04, 1, 1.0, 1.15, 2);
+  B.sphere(0.42, '#4a3340', 0, 0.38, -0.03, 1.02, 0.55, 0.78, 2);
+  B.sphere(0.47, '#a3262f', 0, 0.66, 0.02, 1.04, 0.74, 0.8, 2);
   for (const sx of [-1, 1]) {
-    B.sphere(0.16, '#d5444a', sx * 0.42, 0.72, 0.08, 1, 1, 1, 2);
-    B.cyl(0.1, 0.12, 0.5, skin, sx * 0.44, 0.66, 0.1, 8, 1.45);
-    B.sphere(0.14, '#efb898', sx * 0.43, 0.7, 0.66, 1, 1, 0.8, 2);
+    B.sphere(0.2, skin, sx * 0.47, 0.76, 0.1, 1, 1, 1.05, 2);
+    B.cyl(0.15, 0.17, 0.4, skin, sx * 0.47, 0.7, 0.12, 10, 1.4);
+    B.sphere(0.19, skinLit, sx * 0.44, 0.75, 0.56, 1, 0.95, 0.95, 2);
   }
-  B.sphere(0.17, skin, 0, 0.98, 0.12, 1, 0.8, 0.9, 2);
-  B.sphere(0.26, '#4f4d5e', 0, 1.1, 0.06, 1, 0.82, 1.02, 2);
-  B.cyl(0.29, 0.29, 0.04, '#3d3b4a', 0, 1.02, 0.06, 12);
+  B.sphere(0.17, skin, 0, 0.98, 0.14, 1, 0.8, 0.9, 2);
+  B.sphere(0.29, '#6a6170', 0, 1.1, 0.06, 1, 0.86, 1.02, 2);
+  B.cyl(0.31, 0.31, 0.045, '#4c4452', 0, 1.02, 0.06, 14);
   return B.build();
 }
 
@@ -57,15 +59,33 @@ function heroGeo() {
 }
 
 function boulderGeo() {
-  const g = new THREE.IcosahedronGeometry(R_BOULDER, 3);
+  // a sphere whose colour is quantised into ~32 soft facets (the faces of a truncated icosahedron)
+  const g = new THREE.IcosahedronGeometry(R_BOULDER, 4);
+  const centres = [];
+  const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position;
+  for (let i = 0; i < ico.count; i += 3) {
+    const a = new THREE.Vector3().fromBufferAttribute(ico, i);
+    const b = new THREE.Vector3().fromBufferAttribute(ico, i + 1);
+    const c = new THREE.Vector3().fromBufferAttribute(ico, i + 2);
+    centres.push(a.clone().add(b).add(c).normalize());
+    for (const v of [a, b, c]) if (!centres.some((q) => q.distanceTo(v) < 1e-3)) centres.push(v.clone().normalize());
+  }
+  const shade = centres.map((_, i) => 0.74 + hash(i * 3.3 + 1) * 0.42);
   const p = g.attributes.position;
   const col = new Float32Array(p.count * 3);
   const c = new THREE.Color();
-  // soft, low-contrast facets: shade follows a coarse direction-quantised hash
   for (let i = 0; i < p.count; i++) {
     _p.set(p.getX(i), p.getY(i), p.getZ(i)).normalize();
-    const k = hash(Math.round(_p.x * 2.6) * 7.1 + Math.round(_p.y * 2.6) * 13.3 + Math.round(_p.z * 2.6) * 3.7);
-    c.set('#c4adb5').multiplyScalar(0.94 + k * 0.12);
+    let best = 0;
+    let d0 = 9;
+    let d1 = 9;
+    for (let k = 0; k < centres.length; k++) {
+      const d = _p.distanceToSquared(centres[k]);
+      if (d < d0) { d1 = d0; d0 = d; best = k; } else if (d < d1) d1 = d;
+    }
+    // thin light seam where two facets meet
+    const edge = 1 - Math.min(1, (Math.sqrt(d1) - Math.sqrt(d0)) / 0.08);
+    c.set('#b4acb0').multiplyScalar(shade[best] * (1 - edge) + 1.5 * edge);
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -86,8 +106,8 @@ export function buildUnits(scene, sim) {
     scene.add(m);
     return m;
   };
-  const redMesh = mk(grunt('#dc262c', '#6b1a20', '#e63238', '#3a1216'), 1400);
-  const blueMesh = mk(grunt('#2c6ee6', '#1b3c8f', '#3b7df0', '#152352'), 500);
+  const redMesh = mk(grunt('#c5161f', '#6e1016', '#d81c27', '#4a0f16'), 1800);
+  const blueMesh = mk(grunt('#3a66cf', '#243c7f', '#4677e2', '#17254f'), 500);
   const gGeo = giantGeo();
   const giantMeshes = giants.map(() => {
     const m = new THREE.Mesh(gGeo, mat);
@@ -130,7 +150,7 @@ export function buildUnits(scene, sim) {
         if (Number.isNaN(s)) continue;
         const moving = s - (Number.isNaN(red.s[r * N + fp]) ? s : red.s[r * N + fp]) > 0.003;
         const age = f - red.born[r];
-        const sc = 0.84 * (red.born[r] === 0 ? 1 : clamp(age / 8)) * smooth(-0.5, 0.25, s);
+        const sc = 0.93 * (red.born[r] === 0 ? 1 : clamp(age / 8)) * smooth(-0.5, 0.25, s);
         if (sc <= 0.01) continue;
         for (let l = 0; l < lanes; l++) {
           if (red.death[r * MAX_LANES + l] <= f) continue;
@@ -185,7 +205,7 @@ export function buildUnits(scene, sim) {
               z = tmp.z;
               ry = Math.atan2(-tmp.tx, -tmp.tz);
             }
-            const sc = 0.84 * easeOutBack(clamp((f - sq.f + 1) / 9));
+            const sc = 0.92 * easeOutBack(clamp((f - sq.f + 1) / 9));
             const bob = moving ? Math.abs(Math.sin(ph)) * 0.035 : 0;
             put(blueMesh, n++, x, y + bob, z, ry, sc, 0.1, moving ? Math.sin(ph) * 0.08 : 0);
           }

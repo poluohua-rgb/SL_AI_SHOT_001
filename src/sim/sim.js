@@ -16,7 +16,7 @@ export const path = new Polyline(chaikin(layout.path, 3));
 
 const DT = 1 / 30;
 const MAX_LANES = 5;
-const LANE_W = 0.215;
+const LANE_W = 0.285;
 
 export function pathPos(s, off, out = {}) {
   path.at(s, out);

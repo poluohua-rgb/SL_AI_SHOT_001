@@ -67,7 +67,7 @@ const PUFF = {
   dust: { life: 14, col: '#fff6f0', n: 3 },
   sparkle: { life: 15, col: '#ffffff', n: 3 },
   brown: { life: 16, col: '#b08a78', n: 3 },
-  burst: { life: 6, col: '#e7c8ff', flash: true },
+  burst: { life: 6, col: '#8f9cff', flash: true },
   zap: { life: 5, col: '#9fc4ff', flash: true },
 };
 
@@ -131,7 +131,7 @@ export function buildFx(scene, sim) {
         if (def.flash) {
           if (nf >= 120) continue;
           const s = p.size * (1.0 + u * 1.4) * (1 - u * 0.5);
-          _m.compose(_p.set(p.x, p.y, p.z), cam.quaternion, _s.set(s * 1.5, s * 1.5, 1));
+          _m.compose(_p.set(p.x, p.y, p.z), cam.quaternion, _s.set(s * 1.15, s * 1.15, 1));
           flash.setMatrixAt(nf, _m);
           flash.setColorAt(nf, _c.set(def.col).multiplyScalar(1 - u * u));
           nf++;
@@ -160,7 +160,7 @@ export function buildFx(scene, sim) {
       let n = 0;
       const aim = [null, null];
       for (const sh of shots) {
-        if (sh.kind === 'beam' && f >= sh.f0 && f < sh.f0 + 40) aim[sh.tower] = Math.atan2(sh.x1 - sh.x0, sh.z1 - sh.z0);
+        if (sh.kind === 'beam' && f >= sh.f0) aim[sh.tower] = Math.atan2(sh.x1 - sh.x0, sh.z1 - sh.z0);
         if (f < sh.f0 || f > sh.f1 || n >= 58) continue;
         A.set(sh.x0, sh.y0, sh.z0);
         Bv.set(sh.x1, sh.y1, sh.z1);
@@ -176,7 +176,7 @@ export function buildFx(scene, sim) {
         } else {
           const k = 1 - (f - sh.f0) / 4;
           seg(streak, n, A, Bv, 0.018 * k + 0.008);
-          streak.setColorAt(n++, _c.set('#e9dcff').multiplyScalar(0.6 + 0.4 * k));
+          streak.setColorAt(n++, _c.set('#dcc8ff').multiplyScalar(0.6 + 0.4 * k));
           seg(streak, n, A, Bv, 0.05 * k + 0.012);
           streak.setColorAt(n++, _c.set('#6a48c8').multiplyScalar(0.7 * k));
         }
