@@ -66,8 +66,6 @@ async function start() {
     v.set(x, y, z).project(camera);
     return { x: (v.x * 0.5 + 0.5) * VIEW_W, y: (-v.y * 0.5 + 0.5) * VIEW_H };
   };
-  const dustDay = new THREE.Color('#cfa387');
-  const dustNight = new THREE.Color('#2c3374');
 
   /** Render video frame `frame` (1-based, 1..1800). Everything on screen is a pure function of this number. */
   function renderFrame(frame) {
@@ -89,7 +87,6 @@ async function start() {
     const sa = (cam.psi * Math.PI) / 180;
     const sx = 0.62 + 0.0 * sa;
     sun.position.set(2 + (sx * Math.cos(sa) - 0.5 * Math.sin(sa)) * 40, 40, -5 + (-sx * Math.sin(sa) - 0.5 * Math.cos(sa)) * 40);
-    terrain.dustMat.color.copy(dustDay).lerp(dustNight, night);
     terrain.update(t, cam.psi, night);
     units.update(f, t);
     const aim = fx.update(f, camera);
